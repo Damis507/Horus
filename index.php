@@ -1,0 +1,39 @@
+<?php
+
+include "options.php";
+session_start();
+
+// pour le panier
+if(!isset($_SESSION['cart'])){
+    $_SESSION['cart'] = array();
+}
+
+define('ROOT', str_replace('index.php','',$_SERVER['SCRIPT_FILENAME']));
+const BASE_DIR = base_dir;
+
+require_once(ROOT.'app/Model.php');
+require_once(ROOT.'app/Controller.php');
+
+$p = $_GET['p'] ?? '';
+$params = explode('/', $p);
+
+if($params[0] != ""){
+    $controller = ucfirst($params[0]);
+    $action = $params[1] ?? 'index';
+
+    require_once(ROOT.'controllers/'.$controller.'.php');
+    $controller = new $controller();
+
+    if(method_exists($controller, $action)){
+        unset($params[0]);
+        unset($params[1]);
+        call_user_func_array([$controller,$action], $params);
+    }else{
+        http_response_code(404);
+        require_once(ROOT.'controllers/Error.php');
+    }
+}else{
+    require_once(ROOT.'controllers/Main.php');
+    $controller = new Main();
+    $controller->index();
+}
